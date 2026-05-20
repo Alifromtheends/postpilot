@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PostPilot — AI Social Media Scheduler</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">🚀</div>
+        <h1>PostPilot</h1>
+      </div>
+      <nav class="nav">
+        <a href="#dashboard" class="nav-item active" data-page="dashboard">
+          <span>📊</span> Dashboard
+        </a>
+        <a href="#compose" class="nav-item" data-page="compose">
+          <span>✍️</span> Compose
+        </a>
+        <a href="#calendar" class="nav-item" data-page="calendar">
+          <span>📅</span> Calendar
+        </a>
+        <a href="#analytics" class="nav-item" data-page="analytics">
+          <span>📈</span> Analytics
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user">
+          <div class="avatar">L</div>
+          <div class="user-info">
+            <div class="user-name">Lia</div>
+            <div class="user-plan">Pro Plan</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Header -->
+      <header class="topbar">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost">⚙️ Settings</button>
+          <button class="btn btn-primary" onclick="showPage('compose')">+ New Post</button>
+        </div>
+      </header>
+
+      <!-- Dashboard Page -->
+      <section id="dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Scheduled Posts</div>
+            <div class="stat-value" id="stat-scheduled">0</div>
+            <div class="stat-change">↗ Ready to go</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Published This Month</div>
+            <div class="stat-value" id="stat-published">0</div>
+            <div class="stat-change">↗ Growing</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Engagement</div>
+            <div class="stat-value" id="stat-engagement">0</div>
+            <div class="stat-change">↗ +12% this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">AI Hashtags Generated</div>
+            <div class="stat-value" id="stat-hashtags">0</div>
+            <div class="stat-change">🤖 Powered by AI</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <h3>📋 Upcoming Posts</h3>
+            <div id="upcoming-list" class="post-list">
+              <div class="empty-state">No upcoming posts. Create one!</div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>🎯 Quick Stats</h3>
+            <div class="quick-stats">
+              <div class="quick-stat">
+                <span class="platform">𝕏</span>
+                <div class="bar"><div class="bar-fill" style="width:75%"></div></div>
+                <span>75%</span>
+              </div>
+              <div class="quick-stat">
+                <span class="platform">📸</span>
+                <div class="bar"><div class="bar-fill" style="width:60%"></div></div>
+                <span>60%</span>
+              </div>
+              <div class="quick-stat">
+                <span class="platform">💼</span>
+                <div class="bar"><div class="bar-fill" style="width:45%"></div></div>
+                <span>45%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compose Page -->
+      <section id="compose" class="page">
+        <div class="compose-layout">
+          <div class="compose-editor">
+            <div class="form-group">
+              <label>Platform</label>
+              <div class="platform-select">
+                <button class="platform-btn active" data-platform="twitter">𝕏 Twitter</button>
+                <button class="platform-btn" data-platform="instagram">📸 Instagram</button>
+                <button class="platform-btn" data-platform="linkedin">💼 LinkedIn</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Content</label>
+              <textarea id="post-content" placeholder="What's on your mind?" maxlength="280"></textarea>
+              <div class="char-count"><span id="char-count">0</span>/280</div>
+            </div>
+            <div class="form-group">
+              <label>
+                🤖 AI Hashtags
+                <button class="btn btn-small btn-ai" onclick="generateHashtags()">✨ Generate</button>
+              </label>
+              <div id="hashtag-chips" class="hashtag-chips"></div>
+            </div>
+            <div class="form-group">
+              <label>Schedule</label>
+              <input type="datetime-local" id="schedule-time">
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-ghost" onclick="saveDraft()">💾 Save Draft</button>
+              <button class="btn btn-primary" onclick="schedulePost()">📅 Schedule Post</button>
+            </div>
+          </div>
+          <div class="compose-preview">
+            <h3>Preview</h3>
+            <div class="preview-card" id="preview-card">
+              <div class="preview-header">
+                <div class="preview-avatar">L</div>
+                <div>
+                  <div class="preview-name">Lia</div>
+                  <div class="preview-handle">@lia · Now</div>
+                </div>
+              </div>
+              <div class="preview-content" id="preview-content">Your post will appear here...</div>
+              <div class="preview-hashtags" id="preview-hashtags"></div>
+              <div class="preview-actions">
+                <span>💬 0</span>
+                <span>🔄 0</span>
+                <span>❤️ 0</span>
+                <span>📤 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calendar Page -->
+      <section id="calendar" class="page">
+        <div class="calendar-header">
+          <button class="btn btn-ghost" onclick="changeMonth(-1)">←</button>
+          <h3 id="calendar-month">May 2026</h3>
+          <button class="btn btn-ghost" onclick="changeMonth(1)">→</button>
+        </div>
+        <div class="calendar-grid">
+          <div class="cal-day-label">Sun</div>
+          <div class="cal-day-label">Mon</div>
+          <div class="cal-day-label">Tue</div>
+          <div class="cal-day-label">Wed</div>
+          <div class="cal-day-label">Thu</div>
+          <div class="cal-day-label">Fri</div>
+          <div class="cal-day-label">Sat</div>
+          <div id="calendar-days"></div>
+        </div>
+      </section>
+
+      <!-- Analytics Page -->
+      <section id="analytics" class="page">
+        <div class="analytics-grid">
+          <div class="panel wide">
+            <h3>📈 Engagement Over Time</h3>
+            <div class="chart-placeholder">
+              <svg viewBox="0 0 600 200" class="chart">
+                <polyline points="0,180 50,160 100,140 150,120 200,100 250,80 300,60 350,50 400,40 450,30 500,25 550,20 600,15" fill="none" stroke="#6366f1" stroke-width="3"/>
+                <polyline points="0,190 50,185 100,180 150,175 200,170 250,165 300,160 350,155 400,150 450,145 500,140 550,135 600,130" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5,5"/>
+              </svg>
+              <div class="chart-legend">
+                <span><span class="dot" style="background:#6366f1"></span> Likes</span>
+                <span><span class="dot" style="background:#10b981"></span> Shares</span>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>🏆 Top Posts</h3>
+            <div class="top-posts">
+              <div class="top-post">
+                <div class="top-post-text">"Just shipped our AI scheduler..."</div>
+                <div class="top-post-stats">❤️ 234 · 🔄 89</div>
+              </div>
+              <div class="top-post">
+                <div class="top-post-text">"5 tips for better content..."</div>
+                <div class="top-post-stats">❤️ 189 · 🔄 56</div>
+              </div>
+              <div class="top-post">
+                <div class="top-post-text">"The future of social media..."</div>
+                <div class="top-post-stats">❤️ 156 · 🔄 43</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
