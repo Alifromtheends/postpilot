@@ -3,6 +3,33 @@
  * Vanilla JS, no frameworks. Works everywhere.
  */
 
+// ─── Toast Notification ───
+function showToast(message, type = 'success') {
+  const existing = document.querySelector('.postpilot-toast');
+  if (existing) existing.remove();
+  
+  const toast = document.createElement('div');
+  toast.className = 'postpilot-toast';
+  toast.style.cssText = `
+    position: fixed; top: 20px; right: 20px; z-index: 9999;
+    padding: 14px 24px; border-radius: 10px; font-size: 14px;
+    font-weight: 500; color: white; transform: translateX(120%);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    background: ${type === 'error' ? '#ef4444' : type === 'warning' ? '#f59e0b' : '#10b981'};
+  `;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  requestAnimationFrame(() => { toast.style.transform = 'translateX(0)'; });
+  
+  setTimeout(() => {
+    toast.style.transform = 'translateX(120%)';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
 // ─── State ───
 const state = {
   posts: JSON.parse(localStorage.getItem('postpilot_posts') || '[]'),
@@ -106,8 +133,8 @@ function schedulePost() {
   const content = contentArea.value.trim();
   const time = document.getElementById('schedule-time').value;
   
-  if (!content) { alert('Write something first!'); return; }
-  if (!time) { alert('Pick a schedule time!'); return; }
+  if (!content) { showToast('Write something first!', 'error'); return; }
+  if (!time) { showToast('Pick a schedule time!', 'error'); return; }
   
   const hashtags = Array.from(document.querySelectorAll('.chip')).map(c => c.textContent.replace(' ×', ''));
   
@@ -131,14 +158,14 @@ function schedulePost() {
   charCount.textContent = '0';
   updatePreview();
   
-  alert('✅ Post scheduled!');
+  showToast('✅ Post scheduled!');
   showPage('dashboard');
   updateDashboard();
 }
 
 function saveDraft() {
   const content = contentArea.value.trim();
-  if (!content) { alert('Nothing to save!'); return; }
+  if (!content) { showToast('Nothing to save!', 'error'); return; }
   
   const draft = {
     id: 'draft-' + Date.now(),
@@ -151,7 +178,7 @@ function saveDraft() {
   
   state.posts.push(draft);
   savePosts();
-  alert('💾 Draft saved!');
+  showToast('💾 Draft saved!');
 }
 
 function savePosts() {
