@@ -120,9 +120,20 @@
               </div>
             </div>
             <div class="form-group">
+              <label>Template</label>
+              <select id="template-select" class="template-select" onchange="applyTemplate(this.value)">
+                <option value="">— Choose a template —</option>
+                <option value="product-launch">🚀 Product Launch</option>
+                <option value="behind-scenes">🎬 Behind the Scenes</option>
+                <option value="tips">💡 Tips &amp; Tricks</option>
+                <option value="poll">📊 Poll / Question</option>
+                <option value="achievement">🏆 Achievement</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>Content</label>
-              <textarea id="post-content" placeholder="What's on your mind?" maxlength="280"></textarea>
-              <div class="char-count"><span id="char-count">0</span>/280</div>
+              <textarea id="post-content" placeholder="What's on your mind?"></textarea>
+              <div class="char-count"><span id="char-count">0</span> / <span id="char-limit">280</span></div>
             </div>
             <div class="form-group">
               <label>
@@ -134,6 +145,20 @@
             <div class="form-group">
               <label>Schedule</label>
               <input type="datetime-local" id="schedule-time">
+            </div>
+            <div class="form-group recurring-group">
+              <label class="recurring-label">
+                <input type="checkbox" id="recurring-check" onchange="toggleRecurring()">
+                <span>🔁 Repeat this post</span>
+              </label>
+              <div id="recurring-options" class="recurring-options hidden">
+                <select id="recurring-interval">
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                </select>
+                <span class="recurring-hint">Generates 4 additional posts</span>
+              </div>
             </div>
             <div class="form-actions">
               <button class="btn btn-ghost" onclick="saveDraft()">💾 Save Draft</button>
@@ -166,9 +191,12 @@
       <!-- Calendar Page -->
       <section id="calendar" class="page">
         <div class="calendar-header">
-          <button class="btn btn-ghost" onclick="changeMonth(-1)">←</button>
-          <h3 id="calendar-month">May 2026</h3>
-          <button class="btn btn-ghost" onclick="changeMonth(1)">→</button>
+          <div class="calendar-nav">
+            <button class="btn btn-ghost" onclick="changeMonth(-1)">←</button>
+            <h3 id="calendar-month">May 2026</h3>
+            <button class="btn btn-ghost" onclick="changeMonth(1)">→</button>
+          </div>
+          <button class="btn btn-primary" onclick="exportCalendar()">📥 Export .ics</button>
         </div>
         <div class="calendar-grid">
           <div class="cal-day-label">Sun</div>
@@ -188,14 +216,17 @@
           <div class="panel wide">
             <h3>📈 Engagement Over Time</h3>
             <div class="chart-placeholder">
-              <svg viewBox="0 0 600 200" class="chart">
-                <polyline points="0,180 50,160 100,140 150,120 200,100 250,80 300,60 350,50 400,40 450,30 500,25 550,20 600,15" fill="none" stroke="#6366f1" stroke-width="3"/>
-                <polyline points="0,190 50,185 100,180 150,175 200,170 250,165 300,160 350,155 400,150 450,145 500,140 550,135 600,130" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5,5"/>
-              </svg>
+              <canvas id="engagement-chart" width="600" height="220"></canvas>
               <div class="chart-legend">
                 <span><span class="dot" style="background:#6366f1"></span> Likes</span>
                 <span><span class="dot" style="background:#10b981"></span> Shares</span>
               </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>📊 Posts Per Platform</h3>
+            <div class="chart-placeholder">
+              <canvas id="platform-chart" width="300" height="220"></canvas>
             </div>
           </div>
           <div class="panel">
